@@ -1,3 +1,10 @@
+//
+//  PhotoImmersiveView.swift
+//  3dSpaceExplorer
+//
+//  Created by Simon Darke on 28/02/2026.
+//
+
 import SwiftUI
 import RealityKit
 
@@ -19,7 +26,9 @@ struct PhotoImmersiveView: View {
             guard let scenario = appState.activeScenario,
                   case .photo(let photoContent) = scenario.content else { return }
             
-            let texture = try? await TextureResource(contentsOf: Bundle.main.url(forResource: photoContent.imageName, withExtension: "jpg")!)
+            let texture = try? await TextureResource(
+                contentsOf: Bundle.main.url(forResource: photoContent.imageName, withExtension: "jpg")!
+            )
             let sphere = makeSphere(texture: texture)
             rootEntity.addChild(sphere)
             
@@ -31,41 +40,40 @@ struct PhotoImmersiveView: View {
             }
             
             if let panel = attachments.entity(for: "infoPanel") {
-                panel.position = SIMD3<Float>(0, 0.5, -2.0)
+                panel.position = SIMD3<Float>(0, 1.5, -1.5)
                 panel.isEnabled = false
                 rootEntity.addChild(panel)
                 panelEntity = panel
             }
             
         } update: { content, attachments in
-            panelEntity?.isEnabled = showingPanel
-            
-            for state in hotspotStates {
-                if let attachment = attachments.entity(for: state.id) {
-                    attachment.position = state.hotspot.position
-                }
+            if showingPanel, let panel = panelEntity {
+                panel.position = SIMD3<Float>(0, 1.5, -1.5)
+                panel.isEnabled = true
+            } else {
+                panelEntity?.isEnabled = false
             }
+            
         } attachments: {
-            // Hotspot beacons
             if let scenario = appState.activeScenario,
                case .photo(let photoContent) = scenario.content {
+                
                 ForEach(hotspotStates) { state in
                     Attachment(id: state.hotspot.id) {
                         HotspotBeacon(
                             hotspot: state.hotspot,
-                            isVisited: state.isVisited
+                            result: state.result
                         ) {
                             handleHotspotTapped(state.hotspot)
                         }
                     }
                 }
-            }
-            
-            // Info panel as attachment so it renders in immersive space
-            Attachment(id: "infoPanel") {
-                if let hotspot = selectedHotspot {
-                    HotspotInfoPanel(hotspot: hotspot) {
-                        dismissPanel()
+                
+                Attachment(id: "infoPanel") {
+                    if let hotspot = selectedHotspot {
+                        HotspotInfoPanel(hotspot: hotspot) {
+                            dismissPanel()
+                        }
                     }
                 }
             }
@@ -73,7 +81,6 @@ struct PhotoImmersiveView: View {
         .onAppear {
             setupHotspotStates()
         }
-        // Exit button still as overlay - this one does work
         .overlay(alignment: .topLeading) {
             Button {
                 Task { await exitScenario() }
@@ -82,6 +89,7 @@ struct PhotoImmersiveView: View {
             }
             .padding(32)
         }
+        .animation(.easeInOut(duration: 0.3), value: showingPanel)
     }
     
     // MARK: - Sphere
@@ -117,7 +125,7 @@ struct PhotoImmersiveView: View {
         selectedHotspot = hotspot
         showingPanel = true
         if let index = hotspotStates.firstIndex(where: { $0.id == hotspot.id }) {
-            hotspotStates[index].isVisited = true
+            hotspotStates[index].result = .passed
         }
     }
     

@@ -23,7 +23,7 @@ struct MenuView: View {
                     Image(systemName: "cross.case.fill")
                         .font(.system(size: 48))
                         .foregroundStyle(.red)
-                    Text("Ambulance Training")
+                    Text("3ETT PoC")
                         .font(.largeTitle)
                         .fontWeight(.bold)
                     Text("Select a training scenario to begin")

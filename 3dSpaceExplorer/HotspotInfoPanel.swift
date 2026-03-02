@@ -5,7 +5,6 @@
 //  Created by Simon Darke on 28/02/2026.
 //
 
-
 import SwiftUI
 
 struct HotspotInfoPanel: View {
@@ -19,19 +18,19 @@ struct HotspotInfoPanel: View {
             HStack(spacing: 12) {
                 ZStack {
                     Circle()
-                        .fill(panelColor.opacity(0.2))
+                        .fill(panelColour.opacity(0.2))
                         .frame(width: 44, height: 44)
                     Image(systemName: hotspot.icon)
                         .font(.system(size: 20, weight: .semibold))
-                        .foregroundStyle(panelColor)
+                        .foregroundStyle(panelColour)
                 }
                 
                 VStack(alignment: .leading, spacing: 2) {
-                    if hotspot.type != .informational {
-                        Text(typeLabel)
+                    if let label = roleLabel {
+                        Text(label)
                             .font(.caption)
                             .fontWeight(.semibold)
-                            .foregroundStyle(panelColor)
+                            .foregroundStyle(panelColour)
                             .textCase(.uppercase)
                             .tracking(1)
                     }
@@ -63,7 +62,7 @@ struct HotspotInfoPanel: View {
                 Spacer()
                 Button("Continue", action: onDismiss)
                     .buttonStyle(.borderedProminent)
-                    .tint(panelColor)
+                    .tint(panelColour)
             }
         }
         .padding(24)
@@ -71,19 +70,22 @@ struct HotspotInfoPanel: View {
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
     }
     
-    private var panelColor: Color {
-        switch hotspot.type {
+    private var panelColour: Color {
+        switch hotspot.role {
+        case .informational:    return .blue
         case .correct:          return .green
         case .incorrect:        return .red
-        case .informational:    return .blue
+        case .observation:      return .orange
         }
     }
     
-    private var typeLabel: String {
-        switch hotspot.type {
-        case .correct:      return "Correct"
-        case .incorrect:    return "Incorrect"
-        case .informational: return ""
+    // nil means no label shown (informational hotspots)
+    private var roleLabel: String? {
+        switch hotspot.role {
+        case .informational:    return nil
+        case .correct:          return "Correct"
+        case .incorrect:        return "Incorrect"
+        case .observation:      return "Hazard"
         }
     }
 }
