@@ -9,32 +9,29 @@ import SwiftUI
 
 @main
 struct _dSpaceExplorerApp: App {
-    
-    @State private var appModel = AppModel()
-    @State private var avPlayerViewModel = AVPlayerViewModel()
-    
-    var body: some Scene {
-        WindowGroup {
-            if avPlayerViewModel.isPlaying {
-                AVPlayerView(viewModel: avPlayerViewModel)
-            } else {
-                ContentView()
-                    .environment(appModel)
-            }
-        }
-        
-        ImmersiveSpace(id: appModel.immersiveSpaceID) {
-            ImmersiveView()
-                .environment(appModel)
-                .onAppear {
-                    appModel.immersiveSpaceState = .open
-                    avPlayerViewModel.play()
-                }
-                .onDisappear {
-                    appModel.immersiveSpaceState = .closed
-                    avPlayerViewModel.reset()
-                }
-        }
-        .immersionStyle(selection: .constant(.full), in: .full)
-    }
+      @StateObject private var appState = AppState()
+      
+      var body: some Scene {
+          
+          // Main menu window
+          WindowGroup {
+              MenuView()
+                  .environmentObject(appState)
+          }
+          .windowStyle(.plain)
+          
+          // Static photo immersive space
+          ImmersiveSpace(id: "PhotoSpace") {
+              PhotoImmersiveView()
+                  .environmentObject(appState)
+          }
+          .immersionStyle(selection: .constant(.full), in: .full)
+          
+          // Video immersive space
+          ImmersiveSpace(id: "VideoSpace") {
+              VideoImmersiveView()
+                  .environmentObject(appState)
+          }
+          .immersionStyle(selection: .constant(.full), in: .full)
+      }
 }
